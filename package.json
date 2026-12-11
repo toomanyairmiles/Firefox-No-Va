@@ -1,0 +1,15 @@
+{
+  "name": "nova-tab-styler",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Firefox add-on: tab group palettes and a tab roundness userChrome.css generator for the Nova design.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "web-ext lint --ignore-files test package.json package-lock.json README.md",
+    "start": "web-ext run --firefox=firefox",
+    "build": "web-ext build --overwrite-dest --ignore-files test package.json package-lock.json README.md"
+  },
+  "devDependencies": {
+    "web-ext": "^8.0.0"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Nova Tab Styler",
+  "version": "0.1.0",
+  "description": "Pick a colour palette for your tab groups, and build a userChrome.css to change tab corner roundness in Firefox's Nova design.",
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "permissions": ["tabGroups", "storage"],
+  "background": {
+    "scripts": ["src/shared/palettes.js", "src/background.js"]
+  },
+  "action": {
+    "default_title": "Nova Tab Styler",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": "icons/icon.svg"
+  },
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "nova-tab-styler@firefox-no-va",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}

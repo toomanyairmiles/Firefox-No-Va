@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Nova Tab Styler settings</title>
+  <link rel="stylesheet" href="../shared/common.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <h1>Nova Tab Styler</h1>
+
+  <section>
+    <h2>Tab group palette</h2>
+    <p class="hint">Firefox lets add-ons use only its nine built-in group colours, so a palette is a set of those colours, used in order.</p>
+    <div id="palettes" class="palettes" role="radiogroup" aria-label="Tab group palette"></div>
+
+    <fieldset id="custom-palette" class="custom-palette">
+      <legend>Custom palette colours, in the order you tick them</legend>
+      <div id="custom-colors" class="custom-colors"></div>
+    </fieldset>
+
+    <label class="toggle">
+      <input type="checkbox" id="auto-apply">
+      Colour new groups automatically
+    </label>
+    <button type="button" id="apply-all" class="primary">Apply to open groups</button>
+    <p id="apply-status" class="status" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Tab roundness and custom shades</h2>
+    <p class="hint">
+      Add-ons can't change Firefox's own interface directly. These settings build a
+      <code>userChrome.css</code> file that you install once by hand (steps below).
+    </p>
+
+    <h3>Tab corners</h3>
+    <label class="toggle">
+      <input type="checkbox" id="radius-enabled">
+      Change tab roundness
+    </label>
+    <div class="slider-row">
+      <span>Square</span>
+      <input type="range" id="radius" min="0" max="24" step="1" value="8" aria-label="Tab corner radius in pixels">
+      <span>Round</span>
+      <output id="radius-value" for="radius">8px</output>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="round-buttons">
+      Use the same roundness for toolbar buttons
+    </label>
+
+    <h3>Custom tab group shades</h3>
+    <p class="hint">Replace any of Firefox's nine colours with your own shade. Groups you set to that colour will use it.</p>
+    <div id="shades" class="shades"></div>
+
+    <h3>Preview</h3>
+    <div id="preview" class="preview" aria-hidden="true"></div>
+
+    <h3>Your userChrome.css</h3>
+    <textarea id="css-output" readonly rows="12" spellcheck="false"></textarea>
+    <div class="actions">
+      <button type="button" id="copy-css">Copy</button>
+      <button type="button" id="download-css">Download userChrome.css</button>
+      <span id="css-status" class="status" role="status"></span>
+    </div>
+
+    <details open>
+      <summary>How to install it</summary>
+      <ol>
+        <li>Open <code>about:config</code>, search for <code>toolkit.legacyUserProfileCustomizations.stylesheets</code> and set it to <code>true</code>.</li>
+        <li>Open <code>about:support</code> and click <strong>Open Folder</strong> next to <em>Profile Folder</em>.</li>
+        <li>In that folder, create a folder called <code>chrome</code> if there isn't one.</li>
+        <li>Save the file above into it as <code>userChrome.css</code>. If you already have one, paste this at the end instead.</li>
+        <li>Restart Firefox. Repeat steps 4 and 5 whenever you change these settings.</li>
+      </ol>
+      <p class="hint">This relies on Firefox's internal Nova style names, so a future Firefox update could stop it working. Delete the file to undo it.</p>
+    </details>
+  </section>
+</main>
+
+<script src="../shared/palettes.js"></script>
+<script src="../shared/css-generator.js"></script>
+<script src="../shared/palette-ui.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
