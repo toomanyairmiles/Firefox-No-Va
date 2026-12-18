@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Firefox No Va",
+  "name": "FF No Va",
   "version": "1.0.0",
   "description": "Fixing the Nova disaster so you can work again",
   "author": "Claude and Toomanyairmiles",
@@ -20,7 +20,7 @@
     ]
   },
   "action": {
-    "default_title": "Firefox No Va",
+    "default_title": "FF No Va",
     "default_popup": "src/popup/popup.html",
     "default_icon": "icons/icon.svg"
   },
