@@ -45,6 +45,10 @@ Mozilla doesn't treat these as a public API, so a Firefox update could rename th
 - The add-on needs only the `tabGroups` and `storage` permissions and collects no data.
 - The icon ("rewind to start" on orange) is original artwork.
 
+## Issues
+
+Found a problem or have an idea? [Open an issue](https://github.com/toomanyairmiles/Firefox-No-Va/issues).
+
 ## Credits
 
 Made by Claude and Toomanyairmiles.
