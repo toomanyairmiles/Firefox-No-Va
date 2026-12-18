@@ -101,6 +101,7 @@ test("classic group label size is restored for horizontal tabs only", () => {
   const css = buildUserChromeCss({ tabRadius: null, classicGroupLabels: true, customShades: {} });
   assert.match(css, /#tabbrowser-tabs\[orient="horizontal"\] \.tab-group-label \{/);
   assert.match(css, /min-height: var\(--tab-group-label-height\) !important;/);
+  assert.match(css, /--tab-group-label-size: var\(--tab-group-label-height\) !important;/);
   assert.doesNotMatch(css, /:root \{/);
   assert.doesNotMatch(buildUserChromeCss({ tabRadius: 4, classicGroupLabels: false, customShades: {} }), /label-height/);
 });

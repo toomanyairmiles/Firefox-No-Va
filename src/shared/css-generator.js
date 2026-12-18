@@ -373,7 +373,12 @@
       // highlight around the new label size.
       extraRules.push(
         "",
-        "/* Classic tab group label size */",
+        "/* Classic tab group label size. Nova sizes labels from",
+        " * --tab-group-label-size (a full tab height), so shrink that too. */",
+        "#tabbrowser-tabs[orient=\"horizontal\"] {",
+        "  --tab-group-label-size: var(--tab-group-label-height) !important;",
+        "  --tab-group-label-container-size: var(--tab-group-label-height) !important;",
+        "}",
         "#tabbrowser-tabs[orient=\"horizontal\"] .tab-group-label {",
         "  line-height: calc(var(--tab-group-label-height) - var(--tab-group-line-thickness)) !important;",
         "  min-height: var(--tab-group-label-height) !important;",
