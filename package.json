@@ -12,5 +12,6 @@
   },
   "devDependencies": {
     "web-ext": "^8.0.0"
-  }
+  },
+  "author": "Claude & A hacked off Firefox User"
 }

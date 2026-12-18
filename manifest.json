@@ -3,6 +3,7 @@
   "name": "Firefox No Va",
   "version": "0.2.0",
   "description": "Fixing the Nova disaster so you can work again",
+  "author": "Claude & A hacked off Firefox User",
   "icons": {
     "48": "icons/icon.svg",
     "96": "icons/icon.svg"
