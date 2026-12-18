@@ -1,0 +1,79 @@
+:root {
+  color-scheme: light dark;
+  --border: light-dark(#d7d7db, #52525e);
+  --muted: light-dark(#5b5b66, #bfbfc9);
+  --accent: light-dark(#0061e0, #00ddff);
+  --accent-text: light-dark(#ffffff, #15141a);
+  font: menu;
+  font-size: 13px;
+}
+
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #2b2a33);
+  color: light-dark(#15141a, #fbfbfe);
+}
+
+button {
+  font: inherit;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: light-dark(#f0f0f4, #3a3944);
+  color: inherit;
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+
+button.link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.palettes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.palette-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.palette-option:hover {
+  background: light-dark(#f0f0f4, #3a3944);
+}
+
+.palette-name {
+  min-width: 90px;
+}
+
+.swatches {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.status {
+  min-height: 1.2em;
+  color: var(--muted);
+  margin: 6px 0 0;
+}

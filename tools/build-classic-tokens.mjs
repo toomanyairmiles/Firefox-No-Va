@@ -1,0 +1,170 @@
+#!/usr/bin/env node
+/* Extracts Firefox's pre-Nova design token values from Firefox source and
+ * writes src/shared/classic-tokens.js.
+ *
+ * Firefox's generated *.tokens.css files keep the classic values in layers
+ * like `tokens-foundation` and the Nova values in matching `*-nova` layers
+ * behind `@media -moz-pref("browser.nova.enabled")`. For every token that a
+ * Nova layer changes, this copies every classic declaration of that token,
+ * with its selector and media query, so userChrome.css can put them back.
+ *
+ * Usage: node tools/build-classic-tokens.mjs [git-ref]   (default: main) */
+
+import { writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const REF = process.argv[2] || "main";
+const BASE = `https://raw.githubusercontent.com/mozilla-firefox/firefox/${REF}/`;
+
+// Token sheets that apply to the browser window itself. tokens-platform.css
+// is left out: it holds system-styled values for non-branded surfaces, and
+// the browser window uses tokens-brand.css instead. Widget sheets that
+// declare tokens on :host inside shadow DOM are left out: userChrome.css
+// can't reach those declarations.
+const FILES = [
+  "toolkit/themes/shared/design-system/dist/tokens-shared.css",
+  "toolkit/themes/shared/design-system/dist/tokens-brand.css",
+  "browser/themes/shared/tabbrowser/tab.tokens.css",
+  "browser/themes/shared/tabbrowser/tabs-navbar.tokens.css",
+  "browser/themes/shared/urlbar/urlbar.tokens.css",
+  "browser/themes/shared/urlbar/urlbarview.tokens.css",
+  "browser/themes/shared/customizableui/confirmation-hint.tokens.css",
+];
+
+const NOVA_PREF = /-moz-pref\(\s*"browser\.nova\.enabled"\s*\)/;
+// High-contrast and forced-colours values are left to Firefox.
+const SKIP_LAYER = /forced-colors|prefers-contrast/;
+const SKIP_MEDIA = q => !/^not\s/.test(q) && /forced-colors|prefers-contrast/.test(q);
+
+/* Minimal CSS walker: yields { name, value, context } for every custom
+ * property declaration, where context lists the enclosing block preludes. */
+function* declarations(css) {
+  css = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const stack = [];
+  let buf = "";
+  for (const ch of css) {
+    if (ch === "{") {
+      stack.push(buf.trim().replace(/\s+/g, " "));
+      buf = "";
+    } else if (ch === "}") {
+      yield* flush(buf, stack);
+      stack.pop();
+      buf = "";
+    } else if (ch === ";") {
+      yield* flush(buf, stack);
+      buf = "";
+    } else {
+      buf += ch;
+    }
+  }
+}
+
+function* flush(text, stack) {
+  const m = /^\s*(--[\w-]+)\s*:\s*([\s\S]+?)\s*$/.exec(text);
+  if (m) {
+    yield { name: m[1], value: m[2].replace(/\s+/g, " "), context: [...stack] };
+  }
+}
+
+function classify(context) {
+  let nova = false;
+  let layer = null;
+  let selector = null;
+  const media = [];
+  for (const prelude of context) {
+    if (prelude.startsWith("@layer")) {
+      layer = prelude.slice(6).trim();
+      if (layer.endsWith("-nova")) {
+        nova = true;
+        layer = layer.slice(0, -5);
+      }
+    } else if (prelude.startsWith("@media")) {
+      const query = prelude.slice(6).trim();
+      if (/^not\s/.test(query) && NOVA_PREF.test(query)) {
+        continue; // classic-only block: keep it, unwrapped
+      }
+      if (NOVA_PREF.test(query)) {
+        nova = true;
+        continue;
+      }
+      media.push(query);
+    } else if (!prelude.startsWith("@")) {
+      selector = prelude;
+    }
+  }
+  return { nova, layer, selector, media };
+}
+
+async function main() {
+  const classic = [];
+  const novaTokens = new Set();
+  for (const file of FILES) {
+    const res = await fetch(BASE + file);
+    if (!res.ok) {
+      throw new Error(`${file}: HTTP ${res.status}`);
+    }
+    const css = await res.text();
+    for (const decl of declarations(css)) {
+      const info = classify(decl.context);
+      if (!info.layer || SKIP_LAYER.test(info.layer) || info.media.some(SKIP_MEDIA)) {
+        continue;
+      }
+      if (info.nova) {
+        novaTokens.add(decl.name);
+      } else {
+        classic.push({ file, ...info, name: decl.name, value: decl.value });
+      }
+    }
+  }
+
+  // Group classic declarations of Nova-changed tokens by layer/selector/media.
+  const blocks = new Map();
+  const restored = new Set();
+  for (const d of classic) {
+    if (!novaTokens.has(d.name)) {
+      continue;
+    }
+    const key = JSON.stringify([d.layer, d.selector, d.media]);
+    if (!blocks.has(key)) {
+      blocks.set(key, { layer: d.layer, selector: d.selector, media: d.media, decls: [] });
+    }
+    blocks.get(key).decls.push([d.name, d.value]);
+    restored.add(d.name);
+  }
+  const novaOnly = [...novaTokens].filter(t => !restored.has(t)).sort();
+
+  const data = {
+    source: `mozilla-firefox/firefox@${REF}`,
+    files: FILES,
+    layers: [...new Set([...blocks.values()].map(b => b.layer))],
+    blocks: [...blocks.values()],
+    novaOnly,
+  };
+
+  const out = join(dirname(fileURLToPath(import.meta.url)), "../src/shared/classic-tokens.js");
+  writeFileSync(
+    out,
+    `/* GENERATED by tools/build-classic-tokens.mjs from ${data.source}. Do not edit by hand.
+ * Contains material from Firefox, licensed under the Mozilla Public License 2.0.
+ * Pre-Nova values of every design token that Nova changes. */
+(function (root) {
+  "use strict";
+  const data = ${JSON.stringify(data, null, 2)};
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = data;
+  } else {
+    root.NovaClassicTokens = data;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+`,
+  );
+  console.log(
+    `Restored ${restored.size} tokens in ${data.blocks.length} blocks; ${novaOnly.length} Nova-only tokens have no classic value.`,
+  );
+}
+
+main().catch(e => {
+  console.error(e);
+  process.exit(1);
+});

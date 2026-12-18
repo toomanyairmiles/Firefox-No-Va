@@ -1,0 +1,26 @@
+body {
+  width: 280px;
+  padding: 12px;
+}
+
+h1 {
+  font-size: 1em;
+  margin: 0 0 8px;
+}
+
+.toggle {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.primary {
+  width: 100%;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 10px 0;
+}

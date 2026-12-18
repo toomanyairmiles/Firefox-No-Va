@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Firefox No Va settings</title>
+  <link rel="stylesheet" href="../shared/common.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <h1>Firefox No Va</h1>
+  <p class="tagline">Fixing the Nova disaster so you can work again</p>
+  <p class="hint">Bring back the look of Firefox before the Nova redesign. Every setting starts at the classic look.</p>
+
+  <section>
+    <h2>Tab group palette</h2>
+    <p class="hint">Firefox lets add-ons use only its nine built-in group colours, so a palette is a set of those colours, used in order.</p>
+    <div id="palettes" class="palettes" role="radiogroup" aria-label="Tab group palette"></div>
+
+    <fieldset id="custom-palette" class="custom-palette">
+      <legend>Custom palette colours, in the order you tick them</legend>
+      <div id="custom-colors" class="custom-colors"></div>
+    </fieldset>
+
+    <label class="toggle">
+      <input type="checkbox" id="auto-apply">
+      Colour new groups automatically
+    </label>
+    <button type="button" id="apply-all" class="primary">Apply to open groups</button>
+    <p id="apply-status" class="status" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Classic look: roundness and colours</h2>
+    <p class="hint">
+      Add-ons can't change Firefox's own interface directly. These settings build a
+      <code>userChrome.css</code> file that you install once by hand (steps below).
+    </p>
+
+    <label class="toggle">
+      <input type="checkbox" id="classic-tokens">
+      <strong>Restore all of Firefox's pre-Nova colours, sizes and spacing</strong> (recommended)
+    </label>
+    <p class="hint">Puts back the classic value of every design setting Nova changed, plus the flat toolbar and the plain selected tab. Colours are only restored with Firefox's built-in themes, so a theme you installed keeps its colours.</p>
+    <label class="toggle">
+      <input type="checkbox" id="classic-urlbar">
+      Classic address bar and suggestions dropdown
+    </label>
+    <label class="toggle">
+      <input type="checkbox" id="classic-layout-rules">
+      Classic layout for tabs, toolbars and menus
+    </label>
+    <p class="hint">These copy Firefox's own pre-Nova rules. Some of Nova's new styling has no old equivalent and stays, so if anything looks broken, untick these first.</p>
+
+    <h3>Corners</h3>
+    <label class="toggle">
+      <input type="checkbox" id="radius-enabled">
+      Change the roundness of tabs and tab groups
+    </label>
+    <div class="slider-row">
+      <span>Square</span>
+      <input type="range" id="radius" min="0" max="24" step="1" value="4" aria-label="Tab corner radius in pixels">
+      <span>Round</span>
+      <output id="radius-value" for="radius">4px</output>
+      <button type="button" id="radius-classic">Classic (4px)</button>
+    </div>
+    <p class="hint">Firefox used 4px before Nova.</p>
+    <label class="toggle">
+      <input type="checkbox" id="classic-shapes">
+      Also undo Nova's pill shapes on buttons, search fields and menus
+    </label>
+    <label class="toggle">
+      <input type="checkbox" id="classic-group-labels">
+      Make tab group labels their old, smaller size (horizontal tabs)
+    </label>
+
+    <h3>Accent colour</h3>
+    <p class="hint">Nova paints buttons, focus rings, icons and the toolbar background purple. Pick another colour to use instead.</p>
+    <div class="accent-row">
+      <select id="accent" aria-label="Accent colour"></select>
+      <input type="color" id="accent-custom" aria-label="Custom accent colour">
+    </div>
+
+    <h3>Tab group shades</h3>
+    <label class="toggle">
+      <input type="checkbox" id="classic-shades">
+      Use the classic (pre-Nova) tab group colours
+    </label>
+    <p class="hint">You can also replace any of the nine colours with your own shade. Groups set to that colour will use it.</p>
+    <div id="shades" class="shades"></div>
+
+    <h3>Preview</h3>
+    <div id="preview" class="preview" aria-hidden="true"></div>
+
+    <h3>Your userChrome.css</h3>
+    <textarea id="css-output" readonly rows="12" spellcheck="false"></textarea>
+    <div class="actions">
+      <button type="button" id="copy-css">Copy</button>
+      <button type="button" id="download-css">Download userChrome.css</button>
+      <span id="css-status" class="status" role="status"></span>
+    </div>
+
+    <details open>
+      <summary>How to install it</summary>
+      <ol>
+        <li>Open <code>about:config</code>, search for <code>toolkit.legacyUserProfileCustomizations.stylesheets</code> and set it to <code>true</code>.</li>
+        <li>Open <code>about:support</code> and click <strong>Open Folder</strong> next to <em>Profile Folder</em>.</li>
+        <li>In that folder, create a folder called <code>chrome</code> if there isn't one.</li>
+        <li>Save the file above into it as <code>userChrome.css</code>. If you already have one, paste this at the end instead.</li>
+        <li>Restart Firefox. Repeat steps 4 and 5 whenever you change these settings.</li>
+      </ol>
+      <p class="hint">This relies on Firefox's internal Nova style names, so a future Firefox update could stop it working. Delete the file to undo it.</p>
+    </details>
+  </section>
+
+  <section>
+    <p class="hint">Something doesn't look right? <a href="https://github.com/toomanyairmiles/Firefox-No-Va/issues" target="_blank" rel="noopener">Report an issue on GitHub</a>.</p>
+  </section>
+</main>
+
+<script src="../shared/palettes.js"></script>
+<script src="../shared/classic-tokens.js"></script>
+<script src="../shared/classic-rules.js"></script>
+<script src="../shared/css-generator.js"></script>
+<script src="../shared/palette-ui.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

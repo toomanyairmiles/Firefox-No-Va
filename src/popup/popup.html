@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Firefox No Va</title>
+  <link rel="stylesheet" href="../shared/common.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Tab group palette</h1>
+  <div id="palettes" class="palettes" role="radiogroup" aria-label="Tab group palette"></div>
+
+  <label class="toggle">
+    <input type="checkbox" id="auto-apply">
+    Colour new groups automatically
+  </label>
+
+  <button type="button" id="apply-all" class="primary">Apply to open groups</button>
+  <p id="status" class="status" role="status"></p>
+
+  <hr>
+  <button type="button" id="open-options" class="link">Classic look: roundness and colours…</button>
+
+  <script src="../shared/palettes.js"></script>
+  <script src="../shared/palette-ui.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

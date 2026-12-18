@@ -1,0 +1,153 @@
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h1 {
+  font-size: 1.6em;
+}
+
+h2 {
+  font-size: 1.25em;
+  margin-top: 28px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+h3 {
+  font-size: 1.05em;
+  margin: 20px 0 8px;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.toggle {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.custom-palette {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 10px 0;
+}
+
+.custom-palette:disabled {
+  opacity: 0.5;
+}
+
+.custom-colors,
+.shades {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 16px;
+}
+
+.custom-color,
+.shade {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shade input[type="color"] {
+  margin-inline-start: auto;
+  width: 40px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slider-row input[type="range"] {
+  flex: 1;
+}
+
+.preview {
+  --preview-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 8px;
+  background: light-dark(#f0f0f4, #1c1b22);
+}
+
+.preview-label {
+  padding: 3px 8px;
+  border-radius: max(var(--preview-radius) - 2px, 0px);
+  font-weight: 600;
+}
+
+.preview-tab {
+  padding: 7px 14px;
+  border-radius: var(--preview-radius);
+  border-bottom: 2px solid transparent;
+  background: light-dark(#e0e0e6, #2b2a33);
+}
+
+.preview-tab.selected {
+  background: light-dark(#ffffff, #42414d);
+}
+
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: monospace;
+  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: light-dark(#f9f9fb, #1c1b22);
+  color: inherit;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 16px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.accent-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.accent-row input[type="color"] {
+  width: 40px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+}
+
+.preview-button {
+  margin-inline-start: auto;
+  padding: 5px 12px;
+  border-radius: var(--preview-button-radius, 999px);
+  background: var(--preview-accent, #764edd);
+  color: #fff;
+  font-weight: 600;
+}
+
+.tagline {
+  font-size: 1.1em;
+  font-style: italic;
+  margin-top: -8px;
+}
