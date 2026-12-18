@@ -43,7 +43,7 @@ Mozilla doesn't treat these as a public API, so a Firefox update could rename th
 
 - Groups re-created by session restore in the first 5 seconds after startup are left alone, so saved colours aren't repainted. A group you reopen later from the tab group menu does count as new and gets a palette colour.
 - The add-on needs only the `tabGroups` and `storage` permissions and collects no data.
-- The icon is original artwork.
+- The icon ("rewind to start" on orange) is original artwork.
 
 ## Development
 
