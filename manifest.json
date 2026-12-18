@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Firefox No Va",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Fixing the Nova disaster so you can work again",
   "author": "Claude and Toomanyairmiles",
   "icons": {

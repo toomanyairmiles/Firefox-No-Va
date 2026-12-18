@@ -1,17 +1,18 @@
 {
   "name": "firefox-no-va",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Fixing the Nova disaster so you can work again",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "lint": "web-ext lint --ignore-files test tools package.json package-lock.json README.md",
+    "lint": "web-ext lint --ignore-files test tools package.json package-lock.json README.md web-ext-artifacts",
     "start": "web-ext run --firefox=firefox",
-    "build": "web-ext build --overwrite-dest --ignore-files test tools package.json package-lock.json README.md",
+    "build": "web-ext build --overwrite-dest --ignore-files test tools package.json package-lock.json README.md web-ext-artifacts",
     "update-tokens": "node tools/build-classic-tokens.mjs && node tools/build-classic-rules.mjs"
   },
   "devDependencies": {
     "web-ext": "^8.0.0"
   },
-  "author": "Claude and Toomanyairmiles"
+  "author": "Claude and Toomanyairmiles",
+  "license": "MPL-2.0"
 }

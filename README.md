@@ -49,6 +49,10 @@ Mozilla doesn't treat these as a public API, so a Firefox update could rename th
 
 Made by Claude and Toomanyairmiles.
 
+## Licence
+
+[Mozilla Public License 2.0](LICENSE). The classic tokens and rules in `src/shared/classic-tokens.js` and `src/shared/classic-rules.js` are extracted from Firefox's source code, which is also MPL-2.0.
+
 ## Development
 
 ```sh
