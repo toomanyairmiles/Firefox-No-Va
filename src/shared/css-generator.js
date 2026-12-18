@@ -1,4 +1,5 @@
-/* Builds a userChrome.css that changes tab roundness and tab group shades.
+/* Builds a userChrome.css that brings back the pre-Nova look: tab and button
+ * roundness, tab group colours and the accent colour.
  *
  * WebExtensions cannot style Firefox's own UI, so this file is handed to the
  * user to install by hand. It overrides Nova's design tokens, taken from
@@ -6,6 +7,10 @@
  *   --tab-border-radius                (tabs; defaults to the toolbar button radius)
  *   --toolbarbutton-border-radius      (toolbar buttons)
  *   --tab-group-<colour>[-hover|-invert|-text|-text-invert]
+ *   --border-radius-*, --button-border-radius, --input-search-border-radius,
+ *   --panel-menuitem-border-radius, --popup-border-radius
+ *   --color-violet-* and --color-violet-desaturated-* (Nova's purple accent)
+ * and the border-radius of .tab-group-label, which Nova draws as a pill.
  * These are internal to Firefox and may change in a future release. */
 
 (function (root) {
@@ -25,6 +30,38 @@
   };
 
   const MAX_RADIUS = 24;
+
+  // Pre-Nova (Proton) tabs used a 4px corner radius.
+  const CLASSIC_RADIUS = 4;
+
+  /* Pre-Nova tab group colours. Nova redefines Firefox's --color-* palette,
+   * so these are the literal values the old palette used (Firefox 150's
+   * tokens-shared.css), not var(--color-*) references. Each entry is
+   * [shade 0, 20, 30, 70, 80]. */
+  const CLASSIC_SCALE = {
+    blue: ["oklch(97% 0.05 260)", "oklch(83% 0.17 260)", "oklch(76% 0.2 260)", "oklch(48% 0.2 260)", "oklch(41% 0.17 260)"],
+    purple: ["oklch(97% 0.05 315)", "oklch(83% 0.14 315)", "oklch(76% 0.17 315)", "oklch(48% 0.2 315)", "oklch(41% 0.17 315)"],
+    cyan: ["oklch(97% 0.05 205)", "oklch(83% 0.11 205)", "oklch(76% 0.14 205)", "oklch(48% 0.2 205)", "oklch(41% 0.17 205)"],
+    orange: ["oklch(97% 0.05 50)", "oklch(86% 0.14 50)", "oklch(79% 0.17 50)", "oklch(48% 0.2 50)", "oklch(41% 0.17 50)"],
+    yellow: ["oklch(97% 0.05 90)", "oklch(86% 0.14 90)", "oklch(79% 0.2 90)", "oklch(51% 0.23 90)", "oklch(41% 0.2 90)"],
+    pink: ["oklch(97% 0.05 360)", "oklch(83% 0.14 360)", "oklch(76% 0.17 360)", "oklch(48% 0.2 360)", "oklch(41% 0.17 360)"],
+    green: ["oklch(97% 0.05 145)", "oklch(83% 0.14 145)", "oklch(76% 0.17 145)", "oklch(48% 0.2 145)", "oklch(41% 0.17 145)"],
+    red: ["oklch(97% 0.05 15)", "oklch(83% 0.14 15)", "oklch(76% 0.17 15)", "oklch(48% 0.2 15)", "oklch(41% 0.17 15)"],
+  };
+  const CLASSIC_DARK_TEXT = "#15141a";
+
+  // Approximate sRGB of the classic light-mode label colours, for previews.
+  const CLASSIC_PREVIEW_HEX = {
+    blue: "#0053cb",
+    purple: "#8627a8",
+    cyan: "#007792",
+    orange: "#ae2000",
+    yellow: "#985500",
+    pink: "#ad0059",
+    green: "#007700",
+    red: "#b20037",
+    grey: "#5e6a77",
+  };
 
   function isHex(value) {
     return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
@@ -74,33 +111,166 @@
     ];
   }
 
+  /* Nova's purple scales (toolkit design tokens, Nova block). Almost all of
+   * Nova's purple (buttons, focus, icons, text tint, the toolbar gradient)
+   * comes from these, so re-hueing them recolours the whole UI. */
+  const NOVA_VIOLET = {
+    "violet-0": "#f5ecff", "violet-10": "#eaddff", "violet-20": "#d4c1ff",
+    "violet-30": "#b89cff", "violet-40": "#9871ff", "violet-50": "#764edd",
+    "violet-60": "#5939a8", "violet-70": "#3e2976", "violet-80": "#271c48",
+    "violet-90": "#161423",
+    "violet-desaturated-0": "#f2f0f8", "violet-desaturated-10": "#e7e1f8",
+    "violet-desaturated-20": "#d2c8ec", "violet-desaturated-30": "#b6aad9",
+    "violet-desaturated-40": "#9687c0", "violet-desaturated-50": "#75669f",
+    "violet-desaturated-60": "#584a7d", "violet-desaturated-70": "#3e315f",
+    "violet-desaturated-80": "#281d44", "violet-desaturated-90": "#180e30",
+  };
+
+  // Accent choices. "nova" leaves Firefox's purple alone.
+  const ACCENTS = {
+    blue: { name: "Classic Firefox blue", hex: "#0061e0" },
+    grey: { name: "Neutral grey", hex: "#6c6c79" },
+    teal: { name: "Teal", hex: "#008ea4" },
+    green: { name: "Green", hex: "#2a9d4a" },
+    orange: { name: "Orange", hex: "#e25920" },
+    red: { name: "Red", hex: "#d7264c" },
+    nova: { name: "Nova purple (Firefox's default)", hex: "#764edd" },
+  };
+
+  function hexToOklch(hex) {
+    const lin = hexToRgb(hex).map(v => {
+      const s = v / 255;
+      return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    const [r, g, b] = lin;
+    const l = Math.cbrt(0.4122214708 * r + 0.5363015049 * g + 0.0514770448 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s2 = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s2;
+    const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s2;
+    const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s2;
+    const C = Math.sqrt(A * A + B * B);
+    let h = (Math.atan2(B, A) * 180) / Math.PI;
+    if (h < 0) {
+      h += 360;
+    }
+    return { L, C, h };
+  }
+
+  /* Re-hue Nova's purple scales to the accent's hue, keeping their lightness
+   * so contrast stays as Firefox designed it. A near-grey accent drops the
+   * colour entirely. Returns [] for Nova's own purple. */
+  function accentLines(accentHex) {
+    if (!isHex(accentHex)) {
+      return [];
+    }
+    const { C, h } = hexToOklch(accentHex);
+    const neutral = C < 0.03;
+    const hue = Math.round(h);
+    const lines = [];
+    for (const [token, hex] of Object.entries(NOVA_VIOLET)) {
+      const value = neutral ? `oklch(from ${hex} l 0 h)` : `oklch(from ${hex} l c ${hue})`;
+      lines.push(`  --color-${token}: ${value} !important;`);
+    }
+    // The selected tab's purple-to-orange gradient becomes a single colour.
+    lines.push("  --tab-border-color-selected-trailing: var(--color-violet-30) !important;");
+    return lines;
+  }
+
+  function resolveAccentHex(settings) {
+    if (!settings.accent || settings.accent === "nova") {
+      return null;
+    }
+    if (settings.accent === "custom") {
+      return isHex(settings.accentCustom) ? settings.accentCustom.toLowerCase() : null;
+    }
+    return ACCENTS[settings.accent] ? ACCENTS[settings.accent].hex : null;
+  }
+
+  /* Old look: dark label with pale text in light mode, light label with dark
+   * text in dark mode. */
+  function classicShadeLines(apiColor) {
+    const name = CSS_COLOR_NAME[apiColor];
+    let base, hover, invert, text, textInvert;
+    if (apiColor === "grey") {
+      base = "light-dark(#5e6a77, #99a6b4)";
+      hover = "light-dark(#4b5560, #b3bfcc)";
+      invert = "light-dark(#f2f9ff, #5e6a77)";
+      text = `light-dark(#f2f9ff, ${CLASSIC_DARK_TEXT})`;
+      textInvert = "light-dark(#5e6a77, #f2f9ff)";
+    } else {
+      const [c0, c20, c30, c70, c80] = CLASSIC_SCALE[apiColor];
+      base = `light-dark(${c70}, ${c20})`;
+      hover = `light-dark(${c80}, ${c30})`;
+      invert = `light-dark(${c0}, ${c70})`;
+      text = `light-dark(${c0}, ${CLASSIC_DARK_TEXT})`;
+      textInvert = `light-dark(${c70}, ${c0})`;
+    }
+    return [
+      `  --tab-group-${name}: ${base} !important;`,
+      `  --tab-group-${name}-hover: ${hover} !important;`,
+      `  --tab-group-${name}-invert: ${invert} !important;`,
+      `  --tab-group-${name}-text: ${text} !important;`,
+      `  --tab-group-${name}-text-invert: ${textInvert} !important;`,
+    ];
+  }
+
   /* Returns the userChrome.css text, or "" when nothing differs from Firefox. */
   function buildUserChromeCss(settings) {
     const lines = [];
+    const extraRules = [];
     const radius = settings.tabRadius === null || settings.tabRadius === undefined
       ? null
       : clampRadius(settings.tabRadius);
 
     if (radius !== null) {
       lines.push(`  --tab-border-radius: ${radius}px !important;`);
-      if (settings.roundOtherButtons) {
-        lines.push(`  --toolbarbutton-border-radius: ${radius}px !important;`);
+      if (settings.classicShapes) {
+        // Nova turns buttons, search fields and menus into pills and large
+        // rounded cards. Put Firefox's pre-Nova scale back, with buttons and
+        // fields matching the tab roundness.
+        lines.push(
+          "  --border-radius-xsmall: 2px !important;",
+          "  --border-radius-small: 4px !important;",
+          "  --border-radius-medium: 8px !important;",
+          `  --button-border-radius: ${radius}px !important;`,
+          `  --toolbarbutton-border-radius: ${radius}px !important;`,
+          `  --input-search-border-radius: ${radius}px !important;`,
+          "  --panel-menuitem-border-radius: 4px !important;",
+          "  --popup-border-radius: 8px !important;",
+        );
       }
+      // Nova makes group labels pills with one sharp corner. Match the tabs
+      // instead, 2px tighter like pre-Nova Firefox so the hover ring fits.
+      extraRules.push(
+        "",
+        "/* Tab group labels */",
+        ".tab-group-label {",
+        `  border-radius: ${Math.max(radius - 2, 0)}px !important;`,
+        "}",
+        "#tabbrowser-tabs[orient=\"vertical\"] .tab-group-label-hover-highlight {",
+        `  border-radius: ${radius}px !important;`,
+        "}",
+      );
     }
 
     const shades = settings.customShades || {};
     for (const apiColor of Object.keys(CSS_COLOR_NAME)) {
       if (isHex(shades[apiColor])) {
         lines.push(...shadeLines(apiColor, shades[apiColor].toLowerCase()));
+      } else if (settings.classicShades) {
+        lines.push(...classicShadeLines(apiColor));
       }
     }
+
+    lines.push(...accentLines(resolveAccentHex(settings)));
 
     if (!lines.length) {
       return "";
     }
 
     return [
-      "/* Generated by Nova Tab Styler.",
+      "/* Generated by Firefox No Va.",
       " * Needs toolkit.legacyUserProfileCustomizations.stylesheets = true in about:config,",
       " * and this file saved as <profile folder>/chrome/userChrome.css.",
       " * Overrides Firefox's internal Nova tokens, which may change in future versions. */",
@@ -108,6 +278,7 @@
       ":root {",
       ...lines,
       "}",
+      ...extraRules,
       "",
     ].join("\n");
   }
@@ -115,6 +286,11 @@
   const api = {
     CSS_COLOR_NAME,
     MAX_RADIUS,
+    CLASSIC_RADIUS,
+    CLASSIC_PREVIEW_HEX,
+    ACCENTS,
+    hexToOklch,
+    resolveAccentHex,
     isHex,
     readableTextColor,
     clampRadius,

@@ -86,7 +86,7 @@ h3 {
 
 .preview-label {
   padding: 3px 8px;
-  border-radius: min(var(--preview-radius), 10px);
+  border-radius: max(var(--preview-radius) - 2px, 0px);
   font-weight: 600;
 }
 
@@ -122,4 +122,26 @@ textarea {
 button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.accent-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.accent-row input[type="color"] {
+  width: 40px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+}
+
+.preview-button {
+  margin-inline-start: auto;
+  padding: 5px 12px;
+  border-radius: var(--preview-button-radius, 999px);
+  background: var(--preview-accent, #764edd);
+  color: #fff;
+  font-weight: 600;
 }

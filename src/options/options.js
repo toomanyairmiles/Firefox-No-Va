@@ -85,10 +85,14 @@ function renderPreview() {
   preview.textContent = "";
   const radius = settings.tabRadius === null ? 8 : NovaCss.clampRadius(settings.tabRadius);
   preview.style.setProperty("--preview-radius", `${radius}px`);
+  const buttonRadius = settings.tabRadius !== null && settings.classicShapes ? `${radius}px` : "999px";
+  preview.style.setProperty("--preview-button-radius", buttonRadius);
+  preview.style.setProperty("--preview-accent", NovaCss.resolveAccentHex(settings) || NovaCss.ACCENTS.nova.hex);
 
   const groups = NovaPalettes.getPaletteColors(settings).slice(0, 4);
   groups.forEach((color, i) => {
-    const shade = settings.customShades[color] || SWATCH_HEX[color];
+    const fallback = settings.classicShades ? NovaCss.CLASSIC_PREVIEW_HEX[color] : SWATCH_HEX[color];
+    const shade = settings.customShades[color] || fallback;
     const label = document.createElement("span");
     label.className = "preview-label";
     label.style.backgroundColor = shade;
@@ -107,6 +111,11 @@ function renderPreview() {
       preview.append(tab);
     }
   });
+
+  const button = document.createElement("span");
+  button.className = "preview-button";
+  button.textContent = "Button";
+  preview.append(button);
 }
 
 function refreshOutput() {
@@ -121,28 +130,66 @@ function initRadius() {
   const enabled = $("radius-enabled");
   const slider = $("radius");
   const value = $("radius-value");
-  const roundButtons = $("round-buttons");
+  const classicShapes = $("classic-shapes");
+  const classicButton = $("radius-classic");
 
   enabled.checked = settings.tabRadius !== null;
-  slider.value = settings.tabRadius ?? 8;
-  slider.disabled = !enabled.checked;
-  roundButtons.disabled = !enabled.checked;
-  roundButtons.checked = settings.roundOtherButtons;
+  slider.value = settings.tabRadius ?? NovaCss.CLASSIC_RADIUS;
+  classicShapes.checked = settings.classicShapes;
   value.textContent = `${slider.value}px`;
 
-  const update = async () => {
+  const syncDisabled = () => {
     slider.disabled = !enabled.checked;
-    roundButtons.disabled = !enabled.checked;
+    classicShapes.disabled = !enabled.checked;
+    classicButton.disabled = !enabled.checked;
+  };
+  syncDisabled();
+
+  const update = async () => {
+    syncDisabled();
     value.textContent = `${slider.value}px`;
     await save({
       tabRadius: enabled.checked ? Number(slider.value) : null,
-      roundOtherButtons: roundButtons.checked,
+      classicShapes: classicShapes.checked,
     });
     refreshOutput();
   };
   enabled.addEventListener("change", update);
   slider.addEventListener("input", update);
-  roundButtons.addEventListener("change", update);
+  classicShapes.addEventListener("change", update);
+  classicButton.addEventListener("click", () => {
+    slider.value = NovaCss.CLASSIC_RADIUS;
+    update();
+  });
+}
+
+function initAccent() {
+  const select = $("accent");
+  const custom = $("accent-custom");
+  for (const [id, accent] of Object.entries(NovaCss.ACCENTS)) {
+    select.append(new Option(accent.name, id));
+  }
+  select.append(new Option("Custom…", "custom"));
+  select.value = settings.accent;
+  custom.value = NovaCss.isHex(settings.accentCustom) ? settings.accentCustom : "#0061e0";
+  custom.hidden = settings.accent !== "custom";
+
+  const update = async () => {
+    custom.hidden = select.value !== "custom";
+    await save({ accent: select.value, accentCustom: custom.value });
+    refreshOutput();
+  };
+  select.addEventListener("change", update);
+  custom.addEventListener("input", update);
+}
+
+function initClassicShades() {
+  const box = $("classic-shades");
+  box.checked = settings.classicShades;
+  box.addEventListener("change", async () => {
+    await save({ classicShades: box.checked });
+    refreshOutput();
+  });
 }
 
 function initActions() {
@@ -185,6 +232,8 @@ async function init() {
   renderCustomPalette();
   renderShades();
   initRadius();
+  initAccent();
+  initClassicShades();
   initActions();
   refreshOutput();
 

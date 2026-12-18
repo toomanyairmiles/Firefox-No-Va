@@ -35,6 +35,12 @@
 
   const PRESET_PALETTES = [
     {
+      // The order Firefox itself uses when it picks a colour for a new group.
+      id: "classic",
+      name: "Classic",
+      colors: ["blue", "purple", "cyan", "orange", "yellow", "pink", "green", "grey", "red"],
+    },
+    {
       id: "rainbow",
       name: "Rainbow",
       colors: ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink", "grey"],
@@ -61,13 +67,17 @@
     },
   ];
 
+  // Out of the box everything aims at the pre-Nova look.
   const DEFAULT_SETTINGS = {
-    paletteId: "rainbow",
+    paletteId: "classic",
     customColors: ["blue", "green", "orange"],
     autoApply: true,
-    // CSS generator settings. null means "leave Firefox's default".
-    tabRadius: null,
-    roundOtherButtons: false,
+    // CSS generator settings. A tabRadius of null leaves Firefox's own.
+    tabRadius: 4,
+    classicShapes: true,
+    classicShades: true,
+    accent: "blue",
+    accentCustom: "#0061e0",
     customShades: {},
   };
 

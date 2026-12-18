@@ -1,9 +1,10 @@
-# Nova Tab Styler
+# Firefox No Va
 
-A Firefox add-on for the Nova design that lets you:
+A Firefox add-on that brings back the look of Firefox before the Nova redesign. Out of the box every setting aims at the classic look.
 
-- **Pick a colour palette for tab groups.** New groups are coloured from your palette automatically, and one click recolours every open group.
-- **Change tab corner roundness and tab group shades.** The add-on builds a `userChrome.css` file for you to install, with a live preview.
+- **Tab group colours.** New groups are coloured in Firefox's classic order automatically, or from another palette (Rainbow, Warm, Cool, High contrast, Calm or your own). One click recolours every open group.
+- **Classic shapes.** 4px tab corners (Firefox's pre-Nova value), tab group labels that match instead of pills, and squared-off buttons, search fields and menus.
+- **Classic colours.** Pre-Nova tab group shades, and an accent colour of your choice (classic Firefox blue by default) in place of Nova's purple.
 
 ## What an add-on can and can't do
 
@@ -11,15 +12,22 @@ A Firefox add-on for the Nova design that lets you:
 | --- | --- | --- |
 | Tab group palettes | Directly, through the [`tabGroups` API](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/tabGroups) | Works on release Firefox 140+ |
 | Palette colours | Limited to Firefox's 9 named colours (blue, cyan, grey, green, orange, pink, purple, red, yellow) | The API doesn't accept custom colours |
-| Tab roundness | Generated `userChrome.css` that you install once by hand | No WebExtension or theme API controls corner radius. See [bug 2078334](https://bugzilla.mozilla.org/show_bug.cgi?id=2078334) |
-| Custom group shades | Generated `userChrome.css` | Same reason as above |
+| Roundness, pill shapes | Generated `userChrome.css` that you install once by hand | No WebExtension or theme API controls corner radius. See [bug 2078334](https://bugzilla.mozilla.org/show_bug.cgi?id=2078334) |
+| Group shades, accent colour | Generated `userChrome.css` | Themes can't set the accent colour in Nova, and the API has no shades |
 
-The CSS overrides Nova's internal tokens (`--tab-border-radius`, `--toolbarbutton-border-radius` and `--tab-group-<colour>*` from `browser/themes/shared/tabbrowser/tab.tokens.css`). Mozilla doesn't treat these as a public API, so a Firefox update could rename them.
+The CSS overrides Nova's internal design tokens, checked against `mozilla-firefox/firefox`:
+
+- `--tab-border-radius`, `--toolbarbutton-border-radius`, `--button-border-radius`, `--input-search-border-radius`, `--panel-menuitem-border-radius`, `--popup-border-radius` and `--border-radius-xsmall/small/medium`, plus the `.tab-group-label` radius.
+- `--tab-group-<colour>{,-hover,-invert,-text,-text-invert}`. Classic shades use the literal pre-Nova values from Firefox 150's `tokens-shared.css`, because Nova redefines the `--color-*` palette.
+- `--color-violet-*` and `--color-violet-desaturated-*`, re-hued with CSS relative colours so the accent keeps Nova's contrast.
+
+Mozilla doesn't treat these as a public API, so a Firefox update could rename them.
 
 ## Notes
 
 - Groups re-created by session restore in the first 5 seconds after startup are left alone, so saved colours aren't repainted. A group you reopen later from the tab group menu does count as new and gets a palette colour.
 - The add-on needs only the `tabGroups` and `storage` permissions and collects no data.
+- The icon is original artwork.
 
 ## Development
 

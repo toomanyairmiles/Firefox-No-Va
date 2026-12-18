@@ -51,3 +51,11 @@ test("assignInOrder cycles through the palette", () => {
   assert.deepEqual(assignInOrder(["a", "b"], 5), ["a", "b", "a", "b", "a"]);
   assert.deepEqual(assignInOrder(["a"], 0), []);
 });
+
+test("the default palette is Firefox's own pre-Nova colour order", () => {
+  const { DEFAULT_SETTINGS } = require("../src/shared/palettes.js");
+  assert.equal(DEFAULT_SETTINGS.paletteId, "classic");
+  assert.deepEqual(getPaletteColors(DEFAULT_SETTINGS), [
+    "blue", "purple", "cyan", "orange", "yellow", "pink", "green", "grey", "red",
+  ]);
+});
