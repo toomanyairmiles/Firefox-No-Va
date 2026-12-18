@@ -1,8 +1,8 @@
-# Moz No Va
+# FF No Va
 
 _Fixing the Nova disaster so you can work again._
 
-Moz No Va is an unofficial add-on for Firefox. It isn't made or endorsed by Mozilla.
+FF No Va is an unofficial add-on for Firefox. It isn't made or endorsed by Mozilla.
 
 A Firefox add-on that brings back the look of Firefox before the Nova redesign. Out of the box every setting aims at the classic look.
 
