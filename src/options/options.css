@@ -145,3 +145,9 @@ button:disabled {
   color: #fff;
   font-weight: 600;
 }
+
+.tagline {
+  font-size: 1.1em;
+  font-style: italic;
+  margin-top: -8px;
+}

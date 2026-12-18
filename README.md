@@ -1,5 +1,7 @@
 # Firefox No Va
 
+_Fixing the Nova disaster so you can work again._
+
 A Firefox add-on that brings back the look of Firefox before the Nova redesign. Out of the box every setting aims at the classic look.
 
 - **Tab group colours.** New groups are coloured in Firefox's classic order automatically, or from another palette (Rainbow, Warm, Cool, High contrast, Calm or your own). One click recolours every open group.

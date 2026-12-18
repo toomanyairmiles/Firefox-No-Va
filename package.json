@@ -2,7 +2,7 @@
   "name": "firefox-no-va",
   "version": "0.2.0",
   "private": true,
-  "description": "Firefox add-on that restores the pre-Nova look: tab group palettes and a userChrome.css generator.",
+  "description": "Fixing the Nova disaster so you can work again",
   "scripts": {
     "test": "node --test test/*.test.js",
     "lint": "web-ext lint --ignore-files test tools package.json package-lock.json README.md",

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Firefox No Va",
   "version": "0.2.0",
-  "description": "Bring back Firefox's pre-Nova look: classic tab group colours and palettes, plus a userChrome.css for square-ish tabs, buttons and a non-purple accent.",
+  "description": "Fixing the Nova disaster so you can work again",
   "icons": {
     "48": "icons/icon.svg",
     "96": "icons/icon.svg"
