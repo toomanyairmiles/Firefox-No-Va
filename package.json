@@ -5,9 +5,10 @@
   "description": "Firefox add-on that restores the pre-Nova look: tab group palettes and a userChrome.css generator.",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "lint": "web-ext lint --ignore-files test package.json package-lock.json README.md",
+    "lint": "web-ext lint --ignore-files test tools package.json package-lock.json README.md",
     "start": "web-ext run --firefox=firefox",
-    "build": "web-ext build --overwrite-dest --ignore-files test package.json package-lock.json README.md"
+    "build": "web-ext build --overwrite-dest --ignore-files test tools package.json package-lock.json README.md",
+    "update-tokens": "node tools/build-classic-tokens.mjs"
   },
   "devDependencies": {
     "web-ext": "^8.0.0"

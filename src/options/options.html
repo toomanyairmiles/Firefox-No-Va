@@ -36,6 +36,12 @@
       <code>userChrome.css</code> file that you install once by hand (steps below).
     </p>
 
+    <label class="toggle">
+      <input type="checkbox" id="classic-tokens">
+      <strong>Restore all of Firefox's pre-Nova colours, sizes and spacing</strong> (recommended)
+    </label>
+    <p class="hint">Puts back the classic value of every design setting Nova changed, plus the flat toolbar and the plain selected tab. Colours are only restored with Firefox's built-in themes, so a theme you installed keeps its colours.</p>
+
     <h3>Corners</h3>
     <label class="toggle">
       <input type="checkbox" id="radius-enabled">
@@ -99,6 +105,7 @@
 </main>
 
 <script src="../shared/palettes.js"></script>
+<script src="../shared/classic-tokens.js"></script>
 <script src="../shared/css-generator.js"></script>
 <script src="../shared/palette-ui.js"></script>
 <script src="options.js"></script>

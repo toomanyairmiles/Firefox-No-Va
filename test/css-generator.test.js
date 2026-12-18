@@ -104,3 +104,42 @@ test("classic group label size is restored for horizontal tabs only", () => {
   assert.doesNotMatch(css, /:root \{/);
   assert.doesNotMatch(buildUserChromeCss({ tabRadius: 4, classicGroupLabels: false, customShades: {} }), /label-height/);
 });
+
+const tokens = require("../src/shared/classic-tokens.js");
+
+test("classic tokens: layered so your settings beat the restored tokens", () => {
+  const css = buildUserChromeCss({ ...DEFAULT_SETTINGS, classicTokens: true }, tokens);
+  const order = css.match(/^@layer ([^{;]+);$/m)[1].split(", ");
+  assert.equal(order[0], "nv-custom");
+  assert.equal(order[1], "nv-structure");
+  assert.ok(order.indexOf("nv-tokens-browser-theme") < order.indexOf("nv-tokens-foundation"));
+  // Everything is inside a layer: unlayered !important would lose to layered.
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ""), /^:root/m);
+});
+
+test("classic tokens: colours only for built-in themes, never for shadow hosts", () => {
+  const css = buildUserChromeCss({ tabRadius: null, classicTokens: true, customShades: {} }, tokens);
+  assert.doesNotMatch(css, /:host/);
+  assert.match(css, /@media not \(\(forced-colors\) or \(prefers-contrast\)\)/);
+  const at = css.indexOf("--color-accent-primary: ");
+  assert.ok(at > 0, "accent token restored");
+  const before = css.slice(0, at);
+  const selector = before.slice(before.lastIndexOf("\n", before.lastIndexOf("{")) + 1, before.lastIndexOf("{"));
+  assert.match(selector, /:is\(\[theme-in-app\], :not\(\[lwtheme\]\)\)/);
+  assert.match(css, /--toolbox-background-image: none !important;/);
+});
+
+test("classic tokens: blue accent adds nothing, other accents re-hue the classic accent", () => {
+  const blue = buildUserChromeCss({ tabRadius: null, classicTokens: true, accent: "blue", customShades: {} }, tokens);
+  assert.doesNotMatch(blue, /oklch\(from #764edd/);
+  assert.doesNotMatch(blue, /nv-custom \{/);
+  const grey = buildUserChromeCss({ tabRadius: null, classicTokens: true, accent: "grey", customShades: {} }, tokens);
+  assert.match(grey, /--color-accent-primary: light-dark\(oklch\(from var\(--color-blue-60\) l 0 h\)/);
+});
+
+test("generated token data covers the main things Nova changed", () => {
+  const names = new Set(tokens.blocks.flatMap(b => b.decls.map(d => d[0])));
+  for (const t of ["--button-border-radius", "--color-accent-primary", "--tab-margin-block", "--toolbar-background-color"]) {
+    assert.ok(names.has(t), t);
+  }
+});

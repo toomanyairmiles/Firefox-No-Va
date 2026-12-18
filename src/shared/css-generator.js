@@ -134,7 +134,7 @@
     green: { name: "Green", hex: "#2a9d4a" },
     orange: { name: "Orange", hex: "#e25920" },
     red: { name: "Red", hex: "#d7264c" },
-    nova: { name: "Nova purple (Firefox's default)", hex: "#764edd" },
+    nova: { name: "Don't change (classic blue with the full restore, Nova purple without)", hex: "#764edd" },
   };
 
   function hexToOklch(hex) {
@@ -215,10 +215,114 @@
     ];
   }
 
-  /* Returns the userChrome.css text, or "" when nothing differs from Firefox. */
-  function buildUserChromeCss(settings) {
+  /* Split a selector list on top-level commas. */
+  function splitSelectors(list) {
+    const parts = [];
+    let depth = 0;
+    let cur = "";
+    for (const ch of list) {
+      if (ch === "(") {
+        depth++;
+      } else if (ch === ")") {
+        depth--;
+      }
+      if (ch === "," && depth === 0) {
+        parts.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    parts.push(cur.trim());
+    return parts;
+  }
+
+  // Tokens that only change shape or spacing. These are restored even with
+  // a third-party theme; colour tokens are left to the theme.
+  const SHAPE_TOKEN = /radius|margin|padding|size|width|height|space|gap|font|duration|offset|thickness|weight|line-height|inset/;
+  const DEFAULT_THEME = ":is([theme-in-app], :not([lwtheme]))";
+
+  /* Pre-Nova design tokens, grouped by their original layer and selector.
+   * Selectors for shadow hosts are dropped: userChrome.css can't reach them. */
+  function classicTokenRules(tokens) {
+    const byLayer = new Map();
+    for (const block of tokens.blocks) {
+      const roots = splitSelectors(block.selector).filter(sel => sel.startsWith(":root"));
+      if (!roots.length) {
+        continue;
+      }
+      const shape = block.decls.filter(([name]) => SHAPE_TOKEN.test(name));
+      const colour = block.decls.filter(([name]) => !SHAPE_TOKEN.test(name));
+      const rules = byLayer.get(block.layer) || [];
+      const emit = (selectors, decls) => {
+        if (!decls.length) {
+          return;
+        }
+        let body = [
+          `${selectors.join(", ")} {`,
+          ...decls.map(([name, value]) => `  ${name}: ${value} !important;`),
+          "}",
+        ];
+        for (const query of [...block.media].reverse()) {
+          body = [`@media ${query} {`, ...body.map(l => `  ${l}`), "}"];
+        }
+        rules.push(...body);
+      };
+      emit(roots, shape);
+      emit(
+        roots.map(sel => (sel.includes("lwtheme") ? sel : sel + DEFAULT_THEME)),
+        colour,
+      );
+      byLayer.set(block.layer, rules);
+    }
+    return byLayer;
+  }
+
+  /* Nova look that isn't a token with a classic value. */
+  function classicStructureRules() {
+    return [
+      `:root${DEFAULT_THEME} {`,
+      "  /* Flat toolbar instead of Nova's gradient. */",
+      "  --toolbox-background-image: none !important;",
+      "  /* Pre-Nova line between the toolbar and the page. */",
+      "  --chrome-content-separator-color: var(--card-border-color) !important;",
+      "}",
+      ":root {",
+      "  /* No purple-to-orange gradient border on the selected tab. */",
+      "  --tab-border-color-accent: linear-gradient(transparent, transparent) !important;",
+      "}",
+    ];
+  }
+
+  /* The accent on top of classic tokens: re-hue Firefox's classic blue/cyan
+   * accent family. Classic blue is already what the classic tokens give. */
+  function classicAccentLines(settings) {
+    const hex = resolveAccentHex(settings);
+    if (!hex || settings.accent === "blue") {
+      return [];
+    }
+    const { C, h } = hexToOklch(hex);
+    const tint = origin => (C < 0.03 ? `oklch(from ${origin} l 0 h)` : `oklch(from ${origin} l c ${Math.round(h)})`);
+    const pair = (light, dark) => `light-dark(${tint(`var(--color-${light})`)}, ${tint(`var(--color-${dark})`)})`;
+    return [
+      `  --color-accent-primary: ${pair("blue-60", "cyan-30")} !important;`,
+      `  --color-accent-primary-hover: ${pair("blue-70", "cyan-20")} !important;`,
+      `  --color-accent-primary-active: ${pair("blue-80", "cyan-10")} !important;`,
+      `  --color-accent-primary-selected: ${pair("blue-60", "cyan-30")} !important;`,
+    ];
+  }
+
+  function indent(rules) {
+    return rules.map(l => (l ? `  ${l}` : l));
+  }
+
+  /* Returns the userChrome.css text, or "" when nothing differs from Firefox.
+   * `tokens` is the generated classic-tokens data, needed when
+   * settings.classicTokens is on. */
+  function buildUserChromeCss(settings, tokens) {
     const lines = [];
     const extraRules = [];
+    const useClassicTokens = Boolean(settings.classicTokens && tokens);
     const radius = settings.tabRadius === null || settings.tabRadius === undefined
       ? null
       : clampRadius(settings.tabRadius);
@@ -280,22 +384,53 @@
       }
     }
 
-    lines.push(...accentLines(resolveAccentHex(settings)));
+    lines.push(...(useClassicTokens ? classicAccentLines(settings) : accentLines(resolveAccentHex(settings))));
 
-    if (!lines.length && !extraRules.length) {
+    if (!lines.length && !extraRules.length && !useClassicTokens) {
       return "";
     }
 
-    return [
+    const custom = [...(lines.length ? [":root {", ...lines, "}"] : []), ...extraRules];
+    const out = [
       "/* Generated by Firefox No Va.",
       " * Needs toolkit.legacyUserProfileCustomizations.stylesheets = true in about:config,",
       " * and this file saved as <profile folder>/chrome/userChrome.css.",
       " * Overrides Firefox's internal Nova tokens, which may change in future versions. */",
       "",
-      ...(lines.length ? [":root {", ...lines, "}"] : []),
-      ...extraRules,
+    ];
+
+    if (!useClassicTokens) {
+      out.push(...custom, "");
+      return out.join("\n");
+    }
+
+    // Important declarations in earlier layers win, so the order here is
+    // "your settings" > Nova fixes > classic tokens, and within the classic
+    // tokens it mirrors Firefox's own order (brand > browser theme > foundation).
+    const tokenLayers = classicTokenRules(tokens);
+    const order = ["tokens-foundation-brand", "tokens-browser-theme", "tokens-foundation"]
+      .filter(l => tokenLayers.has(l));
+    for (const l of tokenLayers.keys()) {
+      if (!order.includes(l)) {
+        order.push(l);
+      }
+    }
+    out.push(
+      `/* Pre-Nova design tokens from ${tokens.source}. */`,
+      `@layer nv-custom, nv-structure, ${order.map(l => `nv-${l}`).join(", ")};`,
       "",
-    ].join("\n");
+    );
+    if (custom.length) {
+      out.push("@layer nv-custom {", ...indent(custom), "}", "");
+    }
+    // High-contrast and forced-colours modes keep Firefox's own handling.
+    out.push("@media not ((forced-colors) or (prefers-contrast)) {");
+    out.push(...indent(["@layer nv-structure {", ...indent(classicStructureRules()), "}"]));
+    for (const l of order) {
+      out.push("", ...indent([`@layer nv-${l} {`, ...indent(tokenLayers.get(l)), "}"]));
+    }
+    out.push("}", "");
+    return out.join("\n");
   }
 
   const api = {

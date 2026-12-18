@@ -1,4 +1,4 @@
-/* global NovaPalettes, NovaCss, NovaPaletteUi */
+/* global NovaPalettes, NovaCss, NovaPaletteUi, NovaClassicTokens */
 "use strict";
 
 const { GROUP_COLORS, SWATCH_HEX } = NovaPalettes;
@@ -87,7 +87,9 @@ function renderPreview() {
   preview.style.setProperty("--preview-radius", `${radius}px`);
   const buttonRadius = settings.tabRadius !== null && settings.classicShapes ? `${radius}px` : "999px";
   preview.style.setProperty("--preview-button-radius", buttonRadius);
-  preview.style.setProperty("--preview-accent", NovaCss.resolveAccentHex(settings) || NovaCss.ACCENTS.nova.hex);
+  const accent = NovaCss.resolveAccentHex(settings) ||
+    (settings.classicTokens ? NovaCss.ACCENTS.blue.hex : NovaCss.ACCENTS.nova.hex);
+  preview.style.setProperty("--preview-accent", accent);
 
   const groups = NovaPalettes.getPaletteColors(settings).slice(0, 4);
   groups.forEach((color, i) => {
@@ -119,7 +121,7 @@ function renderPreview() {
 }
 
 function refreshOutput() {
-  const css = NovaCss.buildUserChromeCss(settings);
+  const css = NovaCss.buildUserChromeCss(settings, NovaClassicTokens);
   $("css-output").value = css || "/* Nothing to change yet: pick a roundness or a custom shade above. */";
   $("copy-css").disabled = !css;
   $("download-css").disabled = !css;
@@ -233,6 +235,7 @@ async function init() {
   renderShades();
   initRadius();
   initAccent();
+  initCheckbox("classic-tokens", "classicTokens");
   initCheckbox("classic-shades", "classicShades");
   initCheckbox("classic-group-labels", "classicGroupLabels");
   initActions();

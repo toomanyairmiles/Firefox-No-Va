@@ -74,6 +74,7 @@
     autoApply: true,
     // CSS generator settings. A tabRadius of null leaves Firefox's own.
     tabRadius: 4,
+    classicTokens: true,
     classicShapes: true,
     classicGroupLabels: true,
     classicShades: true,

@@ -3,6 +3,7 @@
 A Firefox add-on that brings back the look of Firefox before the Nova redesign. Out of the box every setting aims at the classic look.
 
 - **Tab group colours.** New groups are coloured in Firefox's classic order automatically, or from another palette (Rainbow, Warm, Cool, High contrast, Calm or your own). One click recolours every open group.
+- **Full classic restore.** Every Firefox design token that Nova changed (about 270: colours, sizes, spacing, corner radii) is set back to its pre-Nova value, plus the flat toolbar background and the plain selected tab. Colours are only restored with Firefox's built-in themes, so an installed theme keeps its own.
 - **Classic shapes.** 4px tab corners (Firefox's pre-Nova value), tab group labels at their old smaller size with matching corners instead of pills, and squared-off buttons, search fields and menus.
 - **Classic colours.** Pre-Nova tab group shades, and an accent colour of your choice (classic Firefox blue by default) in place of Nova's purple.
 
@@ -21,7 +22,18 @@ The CSS overrides Nova's internal design tokens, checked against `mozilla-firefo
 - `--tab-group-<colour>{,-hover,-invert,-text,-text-invert}`. Classic shades use the literal pre-Nova values from Firefox 150's `tokens-shared.css`, because Nova redefines the `--color-*` palette.
 - `--color-violet-*` and `--color-violet-desaturated-*`, re-hued with CSS relative colours so the accent keeps Nova's contrast.
 
+- With the full restore on, every pre-Nova token value from Firefox's generated `*.tokens.css` sheets, extracted by `tools/build-classic-tokens.mjs` into `src/shared/classic-tokens.js`. Regenerate it after a Firefox update with `npm run update-tokens -- <git ref>`.
+
+The generated CSS uses cascade layers so that your own settings win over the restored tokens, and it leaves high-contrast and forced-colours modes alone.
+
 Mozilla doesn't treat these as a public API, so a Firefox update could rename them.
+
+### What can't be restored
+
+- `browser.nova.enabled` is locked to `true` in current Firefox, so Nova can't simply be switched off.
+- Nova also changes some layouts with CSS rules rather than design tokens, spread across hundreds of rules. Only the most visible ones are reverted (tab group labels, toolbar gradient, selected-tab border). Others, such as parts of the address bar dropdown, menus and sidebar, keep Nova's layout.
+- About 30 tokens exist only in Nova (for example its toolbar gradient and violet-grey palette). They have no classic value, so they're neutralised where they show rather than restored.
+- Built-in pages such as Settings and about:addons use components that userChrome.css can't reach.
 
 ## Notes
 
