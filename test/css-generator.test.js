@@ -143,3 +143,28 @@ test("generated token data covers the main things Nova changed", () => {
     assert.ok(names.has(t), t);
   }
 });
+
+const rules = require("../src/shared/classic-rules.js");
+
+test("classic rules: address bar and layout groups, each switchable, layered below your settings", () => {
+  const css = buildUserChromeCss({ ...DEFAULT_SETTINGS, classicTokens: true, classicUrlbar: true, classicLayoutRules: true }, tokens, rules);
+  const order = css.match(/^@layer ([^{;]+);$/m)[1].split(", ");
+  assert.deepEqual(order.slice(0, 4), ["nv-custom", "nv-structure", "nv-rules-urlbar", "nv-rules-chrome"]);
+  assert.match(css, /view-proton\.css \(whole sheet\)/);
+  assert.doesNotMatch(css, /-moz-pref\("browser\.nova\.enabled"\)/);
+
+  const noUrlbar = buildUserChromeCss({ ...DEFAULT_SETTINGS, classicTokens: false, classicUrlbar: false, classicLayoutRules: true }, tokens, rules);
+  assert.doesNotMatch(noUrlbar, /nv-rules-urlbar/);
+  assert.match(noUrlbar, /@layer nv-rules-chrome \{/);
+});
+
+test("classic rules: every declaration is important and none are Nova-only", () => {
+  for (const css of Object.values(rules.groups)) {
+    for (const line of css.split("\n")) {
+      if (/^\s*[\w-]+\s*:.*;$/.test(line) && !/^\s*&?[:\w-]*\s*\{/.test(line)) {
+        assert.match(line, /!important;$/, line);
+      }
+    }
+    assert.doesNotMatch(css, /@keyframes|@property/);
+  }
+});

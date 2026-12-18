@@ -41,6 +41,15 @@
       <strong>Restore all of Firefox's pre-Nova colours, sizes and spacing</strong> (recommended)
     </label>
     <p class="hint">Puts back the classic value of every design setting Nova changed, plus the flat toolbar and the plain selected tab. Colours are only restored with Firefox's built-in themes, so a theme you installed keeps its colours.</p>
+    <label class="toggle">
+      <input type="checkbox" id="classic-urlbar">
+      Classic address bar and suggestions dropdown
+    </label>
+    <label class="toggle">
+      <input type="checkbox" id="classic-layout-rules">
+      Classic layout for tabs, toolbars and menus
+    </label>
+    <p class="hint">These copy Firefox's own pre-Nova rules. Some of Nova's new styling has no old equivalent and stays, so if anything looks broken, untick these first.</p>
 
     <h3>Corners</h3>
     <label class="toggle">
@@ -106,6 +115,7 @@
 
 <script src="../shared/palettes.js"></script>
 <script src="../shared/classic-tokens.js"></script>
+<script src="../shared/classic-rules.js"></script>
 <script src="../shared/css-generator.js"></script>
 <script src="../shared/palette-ui.js"></script>
 <script src="options.js"></script>

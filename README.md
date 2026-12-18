@@ -4,6 +4,7 @@ A Firefox add-on that brings back the look of Firefox before the Nova redesign. 
 
 - **Tab group colours.** New groups are coloured in Firefox's classic order automatically, or from another palette (Rainbow, Warm, Cool, High contrast, Calm or your own). One click recolours every open group.
 - **Full classic restore.** Every Firefox design token that Nova changed (about 270: colours, sizes, spacing, corner radii) is set back to its pre-Nova value, plus the flat toolbar background and the plain selected tab. Colours are only restored with Firefox's built-in themes, so an installed theme keeps its own.
+- **Classic address bar and layout.** Firefox's own pre-Nova rules for the address bar, its suggestions dropdown (the whole classic dropdown stylesheet), tabs, toolbars and menus, copied from Firefox's source.
 - **Classic shapes.** 4px tab corners (Firefox's pre-Nova value), tab group labels at their old smaller size with matching corners instead of pills, and squared-off buttons, search fields and menus.
 - **Classic colours.** Pre-Nova tab group shades, and an accent colour of your choice (classic Firefox blue by default) in place of Nova's purple.
 
@@ -31,7 +32,8 @@ Mozilla doesn't treat these as a public API, so a Firefox update could rename th
 ### What can't be restored
 
 - `browser.nova.enabled` is locked to `true` in current Firefox, so Nova can't simply be switched off.
-- Nova also changes some layouts with CSS rules rather than design tokens, spread across hundreds of rules. Only the most visible ones are reverted (tab group labels, toolbar gradient, selected-tab border). Others, such as parts of the address bar dropdown, menus and sidebar, keep Nova's layout.
+- The classic rules are copied from Firefox's `@media not -moz-pref("browser.nova.enabled")` blocks and from `urlbar/view-proton.css` by `tools/build-classic-rules.mjs`. Where Nova sets a property that the classic rules never touched, Nova's value stays, so the address bar dropdown and menus are close to the old look but not identical.
+- Platform-specific sheets (macOS, Windows, Linux) aren't copied, because userChrome.css would apply them on every platform. The sidebar isn't covered yet.
 - About 30 tokens exist only in Nova (for example its toolbar gradient and violet-grey palette). They have no classic value, so they're neutralised where they show rather than restored.
 - Built-in pages such as Settings and about:addons use components that userChrome.css can't reach.
 

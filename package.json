@@ -8,7 +8,7 @@
     "lint": "web-ext lint --ignore-files test tools package.json package-lock.json README.md",
     "start": "web-ext run --firefox=firefox",
     "build": "web-ext build --overwrite-dest --ignore-files test tools package.json package-lock.json README.md",
-    "update-tokens": "node tools/build-classic-tokens.mjs"
+    "update-tokens": "node tools/build-classic-tokens.mjs && node tools/build-classic-rules.mjs"
   },
   "devDependencies": {
     "web-ext": "^8.0.0"

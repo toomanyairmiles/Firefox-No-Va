@@ -1,4 +1,4 @@
-/* global NovaPalettes, NovaCss, NovaPaletteUi, NovaClassicTokens */
+/* global NovaPalettes, NovaCss, NovaPaletteUi, NovaClassicTokens, NovaClassicRules */
 "use strict";
 
 const { GROUP_COLORS, SWATCH_HEX } = NovaPalettes;
@@ -121,7 +121,7 @@ function renderPreview() {
 }
 
 function refreshOutput() {
-  const css = NovaCss.buildUserChromeCss(settings, NovaClassicTokens);
+  const css = NovaCss.buildUserChromeCss(settings, NovaClassicTokens, NovaClassicRules);
   $("css-output").value = css || "/* Nothing to change yet: pick a roundness or a custom shade above. */";
   $("copy-css").disabled = !css;
   $("download-css").disabled = !css;
@@ -236,6 +236,8 @@ async function init() {
   initRadius();
   initAccent();
   initCheckbox("classic-tokens", "classicTokens");
+  initCheckbox("classic-urlbar", "classicUrlbar");
+  initCheckbox("classic-layout-rules", "classicLayoutRules");
   initCheckbox("classic-shades", "classicShades");
   initCheckbox("classic-group-labels", "classicGroupLabels");
   initActions();

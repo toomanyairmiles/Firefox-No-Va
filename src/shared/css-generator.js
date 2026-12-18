@@ -317,12 +317,20 @@
   }
 
   /* Returns the userChrome.css text, or "" when nothing differs from Firefox.
-   * `tokens` is the generated classic-tokens data, needed when
-   * settings.classicTokens is on. */
-  function buildUserChromeCss(settings, tokens) {
+   * `tokens` and `rules` are the generated classic-tokens and classic-rules
+   * data, needed for settings.classicTokens, classicUrlbar and
+   * classicLayoutRules. */
+  function buildUserChromeCss(settings, tokens, rules) {
     const lines = [];
     const extraRules = [];
     const useClassicTokens = Boolean(settings.classicTokens && tokens);
+    const ruleGroups = [];
+    if (rules && settings.classicUrlbar) {
+      ruleGroups.push(["urlbar", "Classic address bar and its dropdown", rules.groups.urlbar]);
+    }
+    if (rules && settings.classicLayoutRules) {
+      ruleGroups.push(["chrome", "Other classic layout rules (tabs, toolbars, panels)", rules.groups.chrome]);
+    }
     const radius = settings.tabRadius === null || settings.tabRadius === undefined
       ? null
       : clampRadius(settings.tabRadius);
@@ -386,7 +394,7 @@
 
     lines.push(...(useClassicTokens ? classicAccentLines(settings) : accentLines(resolveAccentHex(settings))));
 
-    if (!lines.length && !extraRules.length && !useClassicTokens) {
+    if (!lines.length && !extraRules.length && !useClassicTokens && !ruleGroups.length) {
       return "";
     }
 
@@ -399,15 +407,16 @@
       "",
     ];
 
-    if (!useClassicTokens) {
+    if (!useClassicTokens && !ruleGroups.length) {
       out.push(...custom, "");
       return out.join("\n");
     }
 
     // Important declarations in earlier layers win, so the order here is
-    // "your settings" > Nova fixes > classic tokens, and within the classic
-    // tokens it mirrors Firefox's own order (brand > browser theme > foundation).
-    const tokenLayers = classicTokenRules(tokens);
+    // "your settings" > Nova fixes > classic rules > classic tokens, and
+    // within the classic tokens it mirrors Firefox's own order
+    // (brand > browser theme > foundation).
+    const tokenLayers = useClassicTokens ? classicTokenRules(tokens) : new Map();
     const order = ["tokens-foundation-brand", "tokens-browser-theme", "tokens-foundation"]
       .filter(l => tokenLayers.has(l));
     for (const l of tokenLayers.keys()) {
@@ -415,13 +424,22 @@
         order.push(l);
       }
     }
-    out.push(
-      `/* Pre-Nova design tokens from ${tokens.source}. */`,
-      `@layer nv-custom, nv-structure, ${order.map(l => `nv-${l}`).join(", ")};`,
-      "",
-    );
+    const layerNames = [
+      "nv-custom",
+      ...(useClassicTokens ? ["nv-structure"] : []),
+      ...ruleGroups.map(([id]) => `nv-rules-${id}`),
+      ...order.map(l => `nv-${l}`),
+    ];
+    const source = (tokens || rules).source;
+    out.push(`/* Pre-Nova values from ${source}. */`, `@layer ${layerNames.join(", ")};`, "");
     if (custom.length) {
       out.push("@layer nv-custom {", ...indent(custom), "}", "");
+    }
+    for (const [id, title, css] of ruleGroups) {
+      out.push(`/* ${title} */`, `@layer nv-rules-${id} {`, ...indent(css.split("\n")), "}", "");
+    }
+    if (!useClassicTokens) {
+      return out.join("\n");
     }
     // High-contrast and forced-colours modes keep Firefox's own handling.
     out.push("@media not ((forced-colors) or (prefers-contrast)) {");
