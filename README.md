@@ -47,7 +47,7 @@ Mozilla doesn't treat these as a public API, so a Firefox update could rename th
 
 ## Credits
 
-Made by Claude & A hacked off Firefox User.
+Made by Claude and Toomanyairmiles.
 
 ## Development
 
