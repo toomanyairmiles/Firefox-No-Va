@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-  <!-- Firefox No Va: "rewind to start" on an orange tile. Original artwork. -->
+  <!-- Moz No Va: "rewind to start" on an orange tile. Original artwork. -->
   <rect x="2" y="2" width="92" height="92" rx="20" fill="#ff6a13"/>
   <rect x="20" y="30" width="7" height="36" rx="2" fill="#fff"/>
   <path d="M52 30 L30 48 L52 66 Z M76 30 L54 48 L76 66 Z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>

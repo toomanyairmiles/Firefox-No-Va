@@ -33,7 +33,7 @@ browser.tabGroups.onCreated.addListener(async group => {
       await browser.tabGroups.update(group.id, { color });
     } catch (e) {
       // The group may already be gone (e.g. created and closed by another add-on).
-      console.warn("Firefox No Va: could not colour new group", e);
+      console.warn("Moz No Va: could not colour new group", e);
     }
   }
 });
