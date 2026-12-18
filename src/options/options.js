@@ -183,11 +183,11 @@ function initAccent() {
   custom.addEventListener("input", update);
 }
 
-function initClassicShades() {
-  const box = $("classic-shades");
-  box.checked = settings.classicShades;
+function initCheckbox(id, key) {
+  const box = $(id);
+  box.checked = settings[key];
   box.addEventListener("change", async () => {
-    await save({ classicShades: box.checked });
+    await save({ [key]: box.checked });
     refreshOutput();
   });
 }
@@ -233,7 +233,8 @@ async function init() {
   renderShades();
   initRadius();
   initAccent();
-  initClassicShades();
+  initCheckbox("classic-shades", "classicShades");
+  initCheckbox("classic-group-labels", "classicGroupLabels");
   initActions();
   refreshOutput();
 

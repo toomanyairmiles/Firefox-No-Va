@@ -254,6 +254,23 @@
       );
     }
 
+    if (settings.classicGroupLabels) {
+      // Nova makes group labels as tall and wide as a tab. Pre-Nova Firefox
+      // used a smaller label: max(1.5em, tab height - 14px), centred.
+      // Horizontal tabs only: Nova's vertical tab strip sizes its hover
+      // highlight around the new label size.
+      extraRules.push(
+        "",
+        "/* Classic tab group label size */",
+        "#tabbrowser-tabs[orient=\"horizontal\"] .tab-group-label {",
+        "  line-height: calc(var(--tab-group-label-height) - var(--tab-group-line-thickness)) !important;",
+        "  min-height: var(--tab-group-label-height) !important;",
+        "  min-width: var(--tab-group-label-height) !important;",
+        "  padding-inline: var(--tab-group-label-padding) !important;",
+        "}",
+      );
+    }
+
     const shades = settings.customShades || {};
     for (const apiColor of Object.keys(CSS_COLOR_NAME)) {
       if (isHex(shades[apiColor])) {
@@ -265,7 +282,7 @@
 
     lines.push(...accentLines(resolveAccentHex(settings)));
 
-    if (!lines.length) {
+    if (!lines.length && !extraRules.length) {
       return "";
     }
 
@@ -275,9 +292,7 @@
       " * and this file saved as <profile folder>/chrome/userChrome.css.",
       " * Overrides Firefox's internal Nova tokens, which may change in future versions. */",
       "",
-      ":root {",
-      ...lines,
-      "}",
+      ...(lines.length ? [":root {", ...lines, "}"] : []),
       ...extraRules,
       "",
     ].join("\n");

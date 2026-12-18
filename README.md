@@ -3,7 +3,7 @@
 A Firefox add-on that brings back the look of Firefox before the Nova redesign. Out of the box every setting aims at the classic look.
 
 - **Tab group colours.** New groups are coloured in Firefox's classic order automatically, or from another palette (Rainbow, Warm, Cool, High contrast, Calm or your own). One click recolours every open group.
-- **Classic shapes.** 4px tab corners (Firefox's pre-Nova value), tab group labels that match instead of pills, and squared-off buttons, search fields and menus.
+- **Classic shapes.** 4px tab corners (Firefox's pre-Nova value), tab group labels at their old smaller size with matching corners instead of pills, and squared-off buttons, search fields and menus.
 - **Classic colours.** Pre-Nova tab group shades, and an accent colour of your choice (classic Firefox blue by default) in place of Nova's purple.
 
 ## What an add-on can and can't do

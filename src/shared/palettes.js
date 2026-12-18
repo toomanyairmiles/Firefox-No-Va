@@ -75,6 +75,7 @@
     // CSS generator settings. A tabRadius of null leaves Firefox's own.
     tabRadius: 4,
     classicShapes: true,
+    classicGroupLabels: true,
     classicShades: true,
     accent: "blue",
     accentCustom: "#0061e0",
